@@ -32,4 +32,4 @@ Rule: largest length with mean IDR within 0.005 of the best -> **7** (provisiona
 
 | date | model | dim | epochs | batch | mAP | rank-1 | rank-5 | queries |
 |---|---|---|---|---|---|---|---|---|
-| 2026-12-02 | ImageNet ResNet50, no re-ID training | 512 | 60 | P16xK4 | 0.0965 | 0.3451 | 0.5042 | 1678 |
+| 2026-12-02 | ImageNet ResNet50, no re-ID training | 512 | - | - | 0.0965 | 0.3451 | 0.5042 | 1678 |

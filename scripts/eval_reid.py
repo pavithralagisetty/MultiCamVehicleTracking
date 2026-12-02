@@ -43,7 +43,8 @@ def main() -> None:
 
     if not args.no_results:
         r = cfg["reid"]
-        line = (f"| {dt.date.today()} | {name} | {r['dim']} | {r['epochs']} | P{r['p']}xK{r['k']} | "
+        epochs, batch = ("-", "-") if args.imagenet_only else (r["epochs"], f"P{r['p']}xK{r['k']}")
+        line = (f"| {dt.date.today()} | {name} | {r['dim']} | {epochs} | {batch} | "
                 f"{m['mAP']:.4f} | {m['rank1']:.4f} | {m['rank5']:.4f} | {m['num_queries']} |\n")
         path = cfg["paths"]["root"] / "RESULTS.md"
         text = path.read_text()
