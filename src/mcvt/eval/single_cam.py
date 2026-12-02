@@ -113,3 +113,22 @@ def draw_gt_overlay(video: Path, gt: np.ndarray, pred: np.ndarray, frames: list[
         saved.append(p)
     cap.release()
     return saved
+
+
+def track_gt_ids(gt: np.ndarray, rows: list[dict], min_iou: float = 0.5) -> dict[int, int]:
+    """Debug labels: the gt id each track overlaps most often (IoU >= min_iou), or -1 if none.
+
+    Used only to mark example matches as right or wrong, never as input to the pipeline.
+    """
+    gt_by_frame = group_by_frame(gt[:, 1], gt[:, 0], gt[:, 2:6])
+    votes: dict[int, dict[int, int]] = defaultdict(lambda: defaultdict(int))
+    for r in rows:
+        g = gt_by_frame.get(r["frame"])
+        votes[r["track_id"]]  # every track gets an entry
+        if not g:
+            continue
+        d = iou_distance(np.array(g[1]), [[r["x"], r["y"], r["w"], r["h"]]], min_iou)[:, 0]
+        if np.all(np.isnan(d)):
+            continue
+        votes[r["track_id"]][g[0][int(np.nanargmin(d))]] += 1
+    return {t: (max(v, key=v.get) if v else -1) for t, v in votes.items()}

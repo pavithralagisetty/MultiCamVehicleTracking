@@ -45,3 +45,10 @@ reid:
   lr_milestones: [30, 50]   # epochs where lr is multiplied by 0.1
   num_workers: 4
   log_every: 20
+
+embed:
+  run: main                 # outputs/reid/<run>/model.pt
+  n_crops: 10               # crops per track, evenly spaced in time
+  min_box_side: 32          # skip crops whose shorter side is below this (px)
+  edge_margin_px: 5         # skip crops within this many px of the frame edge (cut off)
+  batch_size: 64
