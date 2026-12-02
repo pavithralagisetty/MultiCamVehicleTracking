@@ -19,7 +19,7 @@ tracking:
   imgsz: 1280               # YOLO input size; 1920 wide frames, far cars are small
   box_source: detection     # detection (matched YOLO box) or tracker (Kalman box)
   use_roi: true             # drop detections whose bottom-center is outside roi.jpg
-  min_track_len: 10         # drop tracks with fewer boxes than this
+  min_track_len: 10         # drop tracks with fewer boxes than this (applied when tracks are loaded)
   drop_static: false        # drop tracks that barely move (parked cars)
   min_displacement_px: 50   # used only if drop_static is true
   max_frames: null          # null = whole video

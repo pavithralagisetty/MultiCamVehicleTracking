@@ -133,6 +133,15 @@ def read_tracks(path: Path) -> list[dict]:
     return rows
 
 
+def load_tracks(path: Path, tcfg: dict[str, Any]) -> list[dict]:
+    """Read tracks.csv and apply the length/static filters from the tracking config.
+
+    Filters run here, not during tracking, so thresholds can change without re-tracking.
+    """
+    return filter_tracks(read_tracks(path), tcfg["min_track_len"], tcfg.get("drop_static", False),
+                         tcfg.get("min_displacement_px", 0.0))
+
+
 def id_color(tid: int) -> tuple[int, int, int]:
     rng = np.random.default_rng(tid)
     return tuple(int(c) for c in rng.integers(60, 255, 3))

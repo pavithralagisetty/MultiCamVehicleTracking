@@ -45,23 +45,22 @@ def main() -> None:
         t0 = time.time()
         rows = track_video(cam.video, cam.name, fps, cam.offset_s, roi, model, tcfg,
                            cfg["device"], max_frames)
-        n_raw = len({r["track_id"] for r in rows})
-        rows = filter_tracks(rows, tcfg["min_track_len"], tcfg["drop_static"],
-                             tcfg["min_displacement_px"])
-        n_kept = len({r["track_id"] for r in rows})
         frames_done = min(n, max_frames) if max_frames else n
         dt = time.time() - t0
 
+        # tracks.csv holds every track; length/static filters run in load_tracks.
         out_dir = out_root / cam.name
         write_tracks(rows, out_dir / "tracks.csv")
         save_config(cfg, out_dir)
-        log.info("%s: %d frames in %.0fs (%.1f fps), tracks %d raw -> %d kept, %d boxes",
-                 cam.name, frames_done, dt, frames_done / dt, n_raw, n_kept, len(rows))
+        kept = filter_tracks(rows, tcfg["min_track_len"], tcfg["drop_static"], tcfg["min_displacement_px"])
+        log.info("%s: %d frames in %.0fs (%.1f fps), %d tracks written, %d pass current filters, %d boxes",
+                 cam.name, frames_done, dt, frames_done / dt, len({r["track_id"] for r in rows}),
+                 len({r["track_id"] for r in kept}), len(rows))
 
         every = tcfg["debug_every"]
         if every:
             dbg = cfg["paths"]["outputs"] / "debug" / "tracking" / args.scenario / cam.name
-            draw_debug_frames(cam.video, rows, list(range(every, frames_done + 1, every)), dbg, roi)
+            draw_debug_frames(cam.video, kept, list(range(every, frames_done + 1, every)), dbg, roi)
             log.info("%s: debug frames in %s", cam.name, dbg)
 
 

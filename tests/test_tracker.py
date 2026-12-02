@@ -51,3 +51,16 @@ def test_track_stats():
     s = track_stats(rows)
     assert s == {"tracks": 2, "boxes": 14, "mean_len": 7.0, "median_len": 7.0, "static": 1}
     assert track_stats([])["tracks"] == 0
+
+
+def test_load_tracks_applies_filters(tmp_path):
+    from mcvt.track.tracker import load_tracks
+    rows = [row(1, f, x=f * 20.0) for f in range(12)] + [row(2, f) for f in range(4)] \
+        + [row(3, f, x=500.0) for f in range(12)]
+    p = tmp_path / "tracks.csv"
+    write_tracks(rows, p)
+    assert len(read_tracks(p)) == len(rows)  # file keeps everything
+    ids = lambda rs: {r["track_id"] for r in rs}
+    assert ids(load_tracks(p, {"min_track_len": 10})) == {1, 3}
+    assert ids(load_tracks(p, {"min_track_len": 3})) == {1, 2, 3}
+    assert ids(load_tracks(p, {"min_track_len": 3, "drop_static": True, "min_displacement_px": 50})) == {1}

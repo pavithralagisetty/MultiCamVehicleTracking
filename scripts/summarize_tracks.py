@@ -9,7 +9,7 @@ import numpy as np
 
 from mcvt.config import load_config
 from mcvt.data.cityflow import list_cameras, read_gt
-from mcvt.track.tracker import read_tracks, track_stats
+from mcvt.track.tracker import load_tracks, track_stats
 
 
 def main() -> None:
@@ -26,7 +26,7 @@ def main() -> None:
             if not p.exists():
                 rows.append({"scenario": scen, "camera": cam.name, "tracks": "missing"})
                 continue
-            s = track_stats(read_tracks(p))
+            s = track_stats(load_tracks(p, cfg["tracking"]))
             gt_ids = len(np.unique(read_gt(cam.gt_path)[:, 1])) if cam.gt_path.exists() else ""
             rows.append({"scenario": scen, "camera": cam.name, "gt_ids": gt_ids, **s})
 

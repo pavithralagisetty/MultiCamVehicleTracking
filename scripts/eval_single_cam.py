@@ -16,7 +16,7 @@ import numpy as np
 from mcvt.config import load_config, save_config
 from mcvt.data.cityflow import list_cameras, read_gt
 from mcvt.eval.single_cam import evaluate_camera, iou_distance, tracks_to_array
-from mcvt.track.tracker import read_tracks
+from mcvt.track.tracker import load_tracks
 
 log = logging.getLogger("eval_single_cam")
 
@@ -55,7 +55,7 @@ def main() -> None:
             log.warning("%s: no tracks.csv, skipping", cam.name)
             continue
         gt = read_gt(cam.gt_path).astype(float)
-        pred = tracks_to_array(read_tracks(tracks_path))
+        pred = tracks_to_array(load_tracks(tracks_path, cfg["tracking"]))
         m = evaluate_camera(gt, pred, ecfg["iou_thresh"], ecfg["box_scale"])
         lab = gt_overlapping_ids(gt, pred, ecfg["iou_thresh"])
         m_lab = evaluate_camera(gt, pred[np.isin(pred[:, 1], list(lab))], ecfg["iou_thresh"], ecfg["box_scale"])
