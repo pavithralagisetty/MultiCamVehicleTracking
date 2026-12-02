@@ -25,3 +25,7 @@ tracking:
   max_frames: null          # null = whole video
   debug_every: 100          # save a debug frame every N frames (0 = off)
   bytetrack: {}             # overrides for ultralytics bytetrack.yaml, e.g. {track_buffer: 30}
+
+eval:
+  iou_thresh: 0.5           # min IoU for a predicted box to match a gt box
+  box_scale: 1.0            # scale our boxes before matching (gt boxes are looser); tune on train only
