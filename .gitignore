@@ -1,0 +1,10 @@
+/data/
+/outputs/
+.DS_Store
+.venv/
+__pycache__/
+*.pt
+*.pth
+*.avi
+*.mp4
+*.zip
