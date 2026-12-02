@@ -29,3 +29,18 @@ tracking:
 eval:
   iou_thresh: 0.5           # min IoU for a predicted box to match a gt box
   box_scale: 1.0            # scale our boxes before matching (gt boxes are looser); tune on train only
+
+reid:
+  dim: 512                  # embedding length
+  pretrained: true          # ImageNet ResNet50 weights
+  image_size: [256, 256]
+  p: 16                     # identities per batch
+  k: 4                      # images per identity
+  margin: 0.3               # triplet margin
+  label_smoothing: 0.1
+  lr: 0.00035
+  weight_decay: 0.0005
+  epochs: 60
+  lr_milestones: [30, 50]   # epochs where lr is multiplied by 0.1
+  num_workers: 4
+  log_every: 20
