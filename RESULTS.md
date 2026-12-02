@@ -12,3 +12,18 @@ Tracking: YOLO `yolo11m.pt`, imgsz 1280, det_conf 0.1, agnostic_nms True, box_so
 | c002 | 75 | 112 | 0.560 | 0.398 | 0.943 | -0.474 | 1 | 0.762 |
 
 \* Diagnostic only, not a real score: drops our tracks that never overlap a gt box. CityFlow MTMC gt labels only vehicles seen in 2+ cameras, so single-camera vehicles count as false positives and pull IDP down.
+
+## min_track_len sweep, training cameras (2026-12-02)
+
+Unfiltered tracks from the re-track; filter applied at load time. Mean over the 36 cameras of S01, S03, S04. IoU 0.5, box_scale 1.0.
+
+| min_track_len | IDR | IDF1 | IDP |
+|---|---|---|---|
+| 1 | 0.9446 | 0.3656 | 0.2476 |
+| 2 | 0.9445 | 0.3659 | 0.2479 |
+| 3 | 0.9439 | 0.3666 | 0.2491 |
+| 5 | 0.9421 | 0.3670 | 0.2504 |
+| 7 | 0.9415 | 0.3673 | 0.2508 |
+| 10 | 0.9325 | 0.3646 | 0.2514 |
+
+Rule: largest length with mean IDR within 0.005 of the best -> **7** (provisional; IDF1 also peaks there). Short-visit cameras, IDR at 3 / 5 / 7 / 10: S04 c024 0.804 / 0.761 / 0.761 / 0.543, S04 c019 0.987 / 0.982 / 0.975 / 0.962. To revisit at step 10 with cross-camera IDF1.
