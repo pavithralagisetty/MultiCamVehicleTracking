@@ -1,0 +1,13 @@
+# All paths, thresholds and modes live here; nothing is hardcoded in code.
+# Relative paths are resolved against `paths.root`, which itself is
+# relative to this file's folder.
+
+paths:
+  root: ..
+  cityflow: data/cityflow
+  veri: data/VeRi
+  yolo_weights: data/weights/yolo11m.pt
+  outputs: outputs
+
+seed: 0
+device: mps  # cuda, mps or cpu

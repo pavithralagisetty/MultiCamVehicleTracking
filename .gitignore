@@ -8,3 +8,5 @@ __pycache__/
 *.avi
 *.mp4
 *.zip
+*.egg-info/
+.pytest_cache/
