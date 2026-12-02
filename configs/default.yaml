@@ -11,3 +11,17 @@ paths:
 
 seed: 0
 device: mps  # cuda, mps or cpu
+
+tracking:
+  classes: [2, 5, 7]        # COCO car, bus, truck
+  det_conf: 0.1             # low, so ByteTrack's second (low score) stage gets detections
+  agnostic_nms: true        # one NMS over all classes, so a pickup is not both car and truck
+  imgsz: 1280               # YOLO input size; 1920 wide frames, far cars are small
+  box_source: detection     # detection (matched YOLO box) or tracker (Kalman box)
+  use_roi: true             # drop detections whose bottom-center is outside roi.jpg
+  min_track_len: 10         # drop tracks with fewer boxes than this
+  drop_static: false        # drop tracks that barely move (parked cars)
+  min_displacement_px: 50   # used only if drop_static is true
+  max_frames: null          # null = whole video
+  debug_every: 100          # save a debug frame every N frames (0 = off)
+  bytetrack: {}             # overrides for ultralytics bytetrack.yaml, e.g. {track_buffer: 30}
