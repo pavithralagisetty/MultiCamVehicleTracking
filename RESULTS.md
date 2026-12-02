@@ -27,3 +27,9 @@ Unfiltered tracks from the re-track; filter applied at load time. Mean over the 
 | 10 | 0.9325 | 0.3646 | 0.2514 |
 
 Rule: largest length with mean IDR within 0.005 of the best -> **7** (provisional; IDF1 also peaks there). Short-visit cameras, IDR at 3 / 5 / 7 / 10: S04 c024 0.804 / 0.761 / 0.761 / 0.543, S04 c019 0.987 / 0.982 / 0.975 / 0.962. To revisit at step 10 with cross-camera IDF1.
+
+## Re-ID on VeRi-776 (query vs test, same id + same camera excluded, flip TTA)
+
+| date | model | dim | epochs | batch | mAP | rank-1 | rank-5 | queries |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-02 | ImageNet ResNet50, no re-ID training | 512 | 60 | P16xK4 | 0.0965 | 0.3451 | 0.5042 | 1678 |

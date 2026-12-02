@@ -71,3 +71,26 @@ def test_model_shapes():
         f = m(x)
     assert f.shape == (4, 32)
     assert torch.allclose(f.norm(dim=1), torch.ones(4), atol=1e-5)
+
+
+def test_map_cmc_by_hand():
+    import numpy as np
+    from mcvt.reid.evaluate import map_cmc
+
+    q = np.array([[1.0, 0.0]])
+    # gallery sorted by similarity to q: g0 (same id, same cam -> ignored), g1 (other id), g2 (same id), g3 (same id)
+    g = np.array([[1.0, 0.0], [0.9, 0.1], [0.8, 0.2], [0.0, 1.0]])
+    g = g / np.linalg.norm(g, axis=1, keepdims=True)
+    m = map_cmc(q, np.array([5]), np.array([1]), g, np.array([5, 7, 5, 5]), np.array([1, 2, 3, 4]), ranks=(1, 2))
+    assert m["rank1"] == 0.0 and m["rank2"] == 1.0
+    assert m["mAP"] == pytest.approx((1 / 2 + 2 / 3) / 2)
+
+
+def test_map_cmc_skips_query_without_match():
+    import numpy as np
+    from mcvt.reid.evaluate import map_cmc
+
+    q = np.array([[1.0, 0.0], [0.0, 1.0]])
+    g = np.array([[1.0, 0.0], [0.0, 1.0]])
+    m = map_cmc(q, np.array([1, 2]), np.array([1, 1]), g, np.array([1, 2]), np.array([2, 1]), ranks=(1,))
+    assert m["num_queries"] == 1 and m["rank1"] == 1.0 and m["mAP"] == 1.0
