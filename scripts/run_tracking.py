@@ -19,6 +19,7 @@ def main() -> None:
     ap.add_argument("--scenario", required=True)
     ap.add_argument("--cameras", nargs="*", help="only these cameras (default: all)")
     ap.add_argument("--max-frames", type=int, help="stop after this many frames (quick runs)")
+    ap.add_argument("--skip-existing", action="store_true", help="skip cameras that already have tracks.csv")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -36,6 +37,9 @@ def main() -> None:
         cams = [c for c in cams if c.name in args.cameras]
 
     for cam in cams:
+        if args.skip_existing and (out_root / cam.name / "tracks.csv").exists():
+            log.info("%s: tracks.csv exists, skipping", cam.name)
+            continue
         fps, n = video_info(cam.video)
         roi = read_roi(cam.roi_path) if tcfg["use_roi"] else None
         t0 = time.time()

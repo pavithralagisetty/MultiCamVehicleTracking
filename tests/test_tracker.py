@@ -43,3 +43,11 @@ def test_tracks_csv_schema_roundtrip(tmp_path):
     assert p.read_text().splitlines()[0] == ",".join(TRACK_COLUMNS)
     back = read_tracks(p)
     assert back == rows
+
+
+def test_track_stats():
+    from mcvt.track.tracker import track_stats
+    rows = [row(1, f, x=f * 20.0) for f in range(10)] + [row(2, f, x=500.0) for f in range(4)]
+    s = track_stats(rows)
+    assert s == {"tracks": 2, "boxes": 14, "mean_len": 7.0, "median_len": 7.0, "static": 1}
+    assert track_stats([])["tracks"] == 0

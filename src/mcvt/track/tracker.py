@@ -47,6 +47,22 @@ def filter_tracks(rows: list[dict], min_len: int, drop_static: bool = False,
     return [r for r in rows if r["track_id"] in keep]
 
 
+def track_stats(rows: list[dict], static_px: float = 50.0) -> dict[str, float]:
+    """Counts for a camera's tracks: number, boxes, mean/median length, tracks moving < static_px."""
+    by_id: dict[int, list[dict]] = defaultdict(list)
+    for r in rows:
+        by_id[r["track_id"]].append(r)
+    if not by_id:
+        return {"tracks": 0, "boxes": 0, "mean_len": 0.0, "median_len": 0.0, "static": 0}
+    lens = np.array([len(rs) for rs in by_id.values()])
+    static = 0
+    for rs in by_id.values():
+        c = np.array([[r["x"] + r["w"] / 2, r["y"] + r["h"] / 2] for r in rs])
+        static += np.linalg.norm(c.max(axis=0) - c.min(axis=0)) < static_px
+    return {"tracks": len(by_id), "boxes": len(rows), "mean_len": float(lens.mean()),
+            "median_len": float(np.median(lens)), "static": int(static)}
+
+
 def make_tracker(tcfg: dict[str, Any]):
     """ByteTrack from ultralytics, with its default yaml overridden by our config."""
     from ultralytics.trackers.byte_tracker import BYTETracker
