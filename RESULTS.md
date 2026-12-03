@@ -128,4 +128,20 @@ Chosen: **150 px** (best for appearance and both; timing is within 0.003 of its 
 Per scenario at 150 px vs off: appearance S01 0.277→0.313, S03 0.134→0.454, S04 0.135→0.271;
 timing S01 0.298→0.331, S03 0.142→0.329, S04 0.251→0.361; both S01 0.449→0.461, S03 0.422→0.455,
 S04 0.383→0.468. Gains come from precision (both: mean IDP 0.421→0.519, IDR 0.463→0.461).
-The S05 test has not been re-run with this setting.
+
+### S05 subset, run 2 (after the training-tuned parked-car filter)
+
+Second S05 run, done once after the filter was fixed on training data (user decision, 2026-12-03). Nothing
+else changed. Run 1 (0.149 / 0.213 / 0.234, filter off) stays the first, untouched test result; its outputs
+are kept in `outputs/S05_run1/`. Rows below: drop_static True, min_displacement_px 150.
+
+| run | appearance | timing | both | both vs appearance |
+|---|---|---|---|---|
+| run 1, filter off | 0.149 | 0.213 | 0.234 | +0.085 |
+| **run 2, filter 150 px** | **0.157** | **0.250** | **0.293** | **+0.137** |
+
+| date | scenario | mode | config | IDF1 | IDP | IDR |
+|---|---|---|---|---|---|---|
+| 2026-12-03 | S05 (4 cams) | appearance | min_track_len 7, min_sim 0.5, use_sides -, multi-cam preds only True | 0.1567 | 0.1113 | 0.2646 |
+| 2026-12-03 | S05 (4 cams) | timing | min_track_len 7, min_sim -, use_sides True, multi-cam preds only True | 0.2500 | 0.1864 | 0.3797 |
+| 2026-12-03 | S05 (4 cams) | both | min_track_len 7, min_sim 0.6, use_sides True, multi-cam preds only True | 0.2934 | 0.2250 | 0.4214 |
