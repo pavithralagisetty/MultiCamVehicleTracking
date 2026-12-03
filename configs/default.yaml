@@ -52,3 +52,10 @@ embed:
   min_box_side: 32          # skip crops whose shorter side is below this (px)
   edge_margin_px: 5         # skip crops within this many px of the frame edge (cut off)
   batch_size: 64
+
+links:
+  train_scenarios: [S01, S03, S04]  # links are learned from these gt files only
+  percentiles: [5, 95]      # travel time window from these percentiles of the gaps...
+  margin_s: 2.0             # ...widened by this many seconds on each side
+  min_examples: 3           # pairs with fewer vehicles are treated as not connected
+  min_side_frac: 0.1        # an exit/entry side is allowed if at least this share of vehicles used it
