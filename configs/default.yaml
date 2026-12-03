@@ -59,3 +59,10 @@ links:
   margin_s: 2.0             # ...widened by this many seconds on each side
   min_examples: 3           # pairs with fewer vehicles are treated as not connected
   min_side_frac: 0.1        # an exit/entry side is allowed if at least this share of vehicles used it
+
+match:
+  mode: both                # appearance, timing or both
+  min_sim: 0.6              # reject appearance/both matches below this cosine similarity; provisional,
+                            # revisit at step 10 with cross-camera IDF1 on training scenarios
+  use_sides: true           # timing/both: exit side in A and entry side in B must be ones seen in training;
+                            # on S01 c001-c002 it raised precision but cut recall (RESULTS.md); revisit at step 10

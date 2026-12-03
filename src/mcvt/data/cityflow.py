@@ -106,6 +106,16 @@ def read_gt(path: Path) -> np.ndarray:
     return arr[:, : len(GT_COLUMNS)].astype(int)
 
 
+def frame_size(path: Path) -> tuple[int, int]:
+    """(width, height) of a video's frames."""
+    cap = cv2.VideoCapture(str(path))
+    if not cap.isOpened():
+        raise IOError(f"Cannot open video {path}")
+    w, h = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    cap.release()
+    return w, h
+
+
 def read_roi(path: Path) -> np.ndarray | None:
     """roi.jpg as a bool mask (True = road area), or None if there is no roi file."""
     path = Path(path)

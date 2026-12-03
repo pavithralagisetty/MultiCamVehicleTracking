@@ -5,21 +5,12 @@ from __future__ import annotations
 import argparse
 import logging
 
-import cv2
-
 from mcvt.config import load_config, save_config
-from mcvt.data.cityflow import list_cameras, read_gt, video_info
+from mcvt.data.cityflow import frame_size, list_cameras, read_gt, video_info
 from mcvt.timing.links import build_links, visits_from_boxes, write_links
 
 log = logging.getLogger("learn_links")
 TEST_SCENARIOS = {"S02", "S05"}
-
-
-def frame_size(video) -> tuple[int, int]:
-    cap = cv2.VideoCapture(str(video))
-    w, h = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH)), int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
-    cap.release()
-    return w, h
 
 
 def main() -> None:

@@ -16,6 +16,8 @@ dependencies = [
     "motmetrics",
     "torch",
     "torchvision",
+    "scipy",
+    "matplotlib",
 ]
 
 [project.optional-dependencies]

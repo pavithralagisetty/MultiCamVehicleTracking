@@ -8,47 +8,18 @@ from __future__ import annotations
 
 import argparse
 import logging
-from collections import defaultdict
 
 import cv2
 import numpy as np
 
 from mcvt.config import load_config
 from mcvt.data.cityflow import list_cameras, read_gt
+from mcvt.eval.debug_crops import label, middle_crops, spacer
 from mcvt.eval.single_cam import track_gt_ids
-from mcvt.reid.embed import crop, select_crops
 from mcvt.track.tracker import load_tracks
 
 log = logging.getLogger("show_neighbours")
 TEST_SCENARIOS = {"S02", "S05"}
-THUMB = (128, 128)
-
-
-def middle_crops(video, rows, ecfg, tids) -> dict[int, np.ndarray]:
-    """Thumbnail of the middle chosen crop of each track (same choice as embedding)."""
-    chosen, _ = select_crops([r for r in rows if r["track_id"] in tids], ecfg["n_crops"], 1920, 1080,
-                             ecfg["min_box_side"], ecfg["edge_margin_px"])
-    want = defaultdict(list)
-    for t, rs in chosen.items():
-        want[rs[len(rs) // 2]["frame"]].append(rs[len(rs) // 2])
-    cap, frame, out = cv2.VideoCapture(str(video)), 0, {}
-    while frame < max(want, default=0):
-        ok, img = cap.read()
-        if not ok:
-            break
-        frame += 1
-        for r in want.get(frame, []):
-            out[r["track_id"]] = cv2.resize(cv2.cvtColor(crop(img, r), cv2.COLOR_RGB2BGR), THUMB)
-    cap.release()
-    return out
-
-
-def label(img, text, color):
-    img = img.copy()
-    cv2.rectangle(img, (0, 0), (THUMB[0] - 1, THUMB[1] - 1), color, 4)
-    cv2.rectangle(img, (0, THUMB[1] - 22), (THUMB[0], THUMB[1]), (0, 0, 0), -1)
-    cv2.putText(img, text, (4, THUMB[1] - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.45, (255, 255, 255), 1)
-    return img
 
 
 def main() -> None:
@@ -104,7 +75,7 @@ def main() -> None:
     for i in q_idx:
         ta, g = int(a["tids"][i]), a["gid"][int(a["tids"][i])]
         tiles = [label(th_a[ta], f"{args.cams[0]} t{ta} gt{g}", (255, 255, 255))]
-        tiles.append(np.full((THUMB[1], 12, 3), 40, np.uint8))
+        tiles.append(spacer())
         for j in top[i]:
             tb = int(b["tids"][j])
             ok = g >= 0 and b["gid"][tb] == g

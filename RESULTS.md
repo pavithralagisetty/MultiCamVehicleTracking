@@ -34,3 +34,19 @@ Rule: largest length with mean IDR within 0.005 of the best -> **7** (provisiona
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-02 | ImageNet ResNet50, no re-ID training | 512 | - | - | 0.0965 | 0.3451 | 0.5042 | 1678 |
 | 2026-12-02 | run `main` | 512 | 60 | P16xK4 | 0.6858 | 0.9076 | 0.9559 | 1678 |
+
+## Cross-camera match diagnostics (step 9, S01 training; tracks labelled by gt overlap)
+
+Pair precision = matches joining tracks of the same gt vehicle / all matches. Recall = (camera pair, gt vehicle)
+links found / links possible. Config: min_track_len 7, min_sim 0.6, links from S01/S03/S04 (5-95 pct + 2 s).
+
+| date | cameras | use_sides | mode | matches | precision | recall |
+|---|---|---|---|---|---|---|
+| 2026-12-02 | c001, c002 | true | appearance | 88 | 0.375 | 0.623 |
+| 2026-12-02 | c001, c002 | true | timing | 61 | 0.213 | 0.245 |
+| 2026-12-02 | c001, c002 | true | both | 47 | 0.553 | 0.491 |
+| 2026-12-02 | c001, c002 | false | timing | 91 | 0.143 | 0.245 |
+| 2026-12-02 | c001, c002 | false | both | 74 | 0.459 | 0.642 |
+| 2026-12-02 | c001-c005 | true | appearance | 789 | 0.188 | 0.215 |
+| 2026-12-02 | c001-c005 | true | timing | 840 | 0.213 | 0.261 |
+| 2026-12-02 | c001-c005 | true | both | 452 | 0.564 | 0.371 |
