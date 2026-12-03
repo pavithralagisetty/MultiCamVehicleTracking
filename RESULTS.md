@@ -111,3 +111,21 @@ in-sample for the travel time windows (learned from the same gt). Figure: `outpu
 | S04 (25 cams) | train | 0.135 | 0.251 | 0.383 | +0.248 |
 | **S05 subset (4 cams)** | **test** | **0.149** | **0.213** | **0.234** | **+0.085** |
 | S02 (4 cams) | test, appearance only | 0.159 | - | - | - |
+
+## Parked-car filter sweep (2026-12-03, training only)
+
+`scripts/sweep_static.py`: drop tracks whose box centre moves less than `min_displacement_px` over the
+whole track (`tracking.drop_static`), each mode with its tuned matching settings. Mean cross-camera IDF1 over
+S01/S03/S04 (in-sample travel time windows, so this picks the threshold; it is not a result).
+Chosen: **150 px** (best for appearance and both; timing is within 0.003 of its best at 200).
+
+| mode | off | 25 | 50 | 100 | 150 | 200 |
+|---|---|---|---|---|---|---|
+| appearance | 0.182 | 0.268 | 0.304 | 0.327 | **0.346** | 0.333 |
+| timing | 0.230 | 0.275 | 0.300 | 0.323 | 0.340 | **0.343** |
+| both | 0.418 | 0.436 | 0.452 | 0.457 | **0.461** | 0.459 |
+
+Per scenario at 150 px vs off: appearance S01 0.277→0.313, S03 0.134→0.454, S04 0.135→0.271;
+timing S01 0.298→0.331, S03 0.142→0.329, S04 0.251→0.361; both S01 0.449→0.461, S03 0.422→0.455,
+S04 0.383→0.468. Gains come from precision (both: mean IDP 0.421→0.519, IDR 0.463→0.461).
+The S05 test has not been re-run with this setting.

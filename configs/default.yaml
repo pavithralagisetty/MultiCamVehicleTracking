@@ -21,8 +21,9 @@ tracking:
   use_roi: true             # drop detections whose bottom-center is outside roi.jpg
   min_track_len: 7          # drop tracks with fewer boxes than this (applied when tracks are loaded);
                             # 7 from the train IDR sweep, confirmed by cross-camera IDF1 (step 10)
-  drop_static: false        # drop tracks that barely move (parked cars)
-  min_displacement_px: 50   # used only if drop_static is true
+  drop_static: true         # drop tracks that barely move (parked cars)
+  min_displacement_px: 150  # used only if drop_static is true; 150 from the train cross-camera IDF1
+                            # sweep (scripts/sweep_static.py): best mean for appearance and both
   max_frames: null          # null = whole video
   debug_every: 100          # save a debug frame every N frames (0 = off)
   bytetrack: {}             # overrides for ultralytics bytetrack.yaml, e.g. {track_buffer: 30}
