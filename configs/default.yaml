@@ -20,7 +20,7 @@ tracking:
   box_source: detection     # detection (matched YOLO box) or tracker (Kalman box)
   use_roi: true             # drop detections whose bottom-center is outside roi.jpg
   min_track_len: 7          # drop tracks with fewer boxes than this (applied when tracks are loaded);
-                            # provisional, from train IDR sweep (RESULTS.md); revisit at step 10
+                            # 7 from the train IDR sweep, confirmed by cross-camera IDF1 (step 10)
   drop_static: false        # drop tracks that barely move (parked cars)
   min_displacement_px: 50   # used only if drop_static is true
   max_frames: null          # null = whole video
@@ -30,6 +30,7 @@ tracking:
 eval:
   iou_thresh: 0.5           # min IoU for a predicted box to match a gt box
   box_scale: 1.0            # scale our boxes before matching (gt boxes are looser); tune on train only
+  pred_multi_cam_only: true # cross-camera eval: submit only global ids seen in 2+ cameras (gt has only those)
 
 reid:
   dim: 512                  # embedding length
@@ -62,7 +63,10 @@ links:
 
 match:
   mode: both                # appearance, timing or both
-  min_sim: 0.6              # reject appearance/both matches below this cosine similarity; provisional,
-                            # revisit at step 10 with cross-camera IDF1 on training scenarios
-  use_sides: true           # timing/both: exit side in A and entry side in B must be ones seen in training;
-                            # on S01 c001-c002 it raised precision but cut recall (RESULTS.md); revisit at step 10
+  min_sim: 0.6              # reject appearance/both matches below this cosine similarity
+  use_sides: true           # timing/both: exit side in A and entry side in B must be ones seen in training
+  per_mode:                 # overrides of the values above for one mode, so each mode gets its own tuning
+                            # (chosen by mean cross-camera IDF1 on S01/S03/S04, scripts/sweep_matching.py)
+    appearance: {min_sim: 0.5}
+    timing: {}
+    both: {}

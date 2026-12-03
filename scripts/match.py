@@ -6,25 +6,13 @@ import argparse
 import csv
 import logging
 from collections import Counter
-from pathlib import Path
 
 from mcvt.config import load_config, save_config
-from mcvt.data.cityflow import frame_size, list_cameras
-from mcvt.match.global_ids import assign_global_ids
-from mcvt.match.matcher import MODES, match_all, track_infos
-from mcvt.reid.embed import load_embeddings
+from mcvt.match.matcher import MODES
+from mcvt.match.scenario import load_scenario, mode_config, run_matching, write_global_ids
 from mcvt.timing.links import load_links
-from mcvt.track.tracker import load_tracks
 
 log = logging.getLogger("match")
-
-
-def write_csv(path: Path, rows: list[dict], fields: list[str]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
-        w.writeheader()
-        w.writerows(rows)
 
 
 def main() -> None:
@@ -39,27 +27,21 @@ def main() -> None:
     cfg = load_config(args.config)
     out = cfg["paths"]["outputs"]
     links = load_links(out / "camera_links.json", cfg["links"])
-    cams = list_cameras(cfg["paths"]["cityflow"], args.scenario)
-    if args.cameras:
-        cams = [c for c in cams if c.name in args.cameras]
-    tracks = {}
-    for cam in cams:
-        d = out / args.scenario / cam.name
-        rows = load_tracks(d / "tracks.csv", cfg["tracking"])
-        tracks[cam.name] = track_infos(rows, load_embeddings(d / "embeddings.npz"), *frame_size(cam.video))
+    cams, _, tracks = load_scenario(cfg, args.scenario, args.cameras)
     log.info("tracks per camera: %s", {c: len(t) for c, t in tracks.items()})
 
     for mode in (MODES if args.mode == "all" else [args.mode or cfg["match"]["mode"]]):
-        matches = match_all(tracks, links, cfg["match"], mode)
-        gid, conflicts = assign_global_ids(tracks, matches)
+        matches, gid, conflicts = run_matching(tracks, links, cfg["match"], mode)
         run = out / args.scenario / "matching" / mode
-        write_csv(run / "matches.csv", matches, ["cam_a", "track_a", "cam_b", "track_b", "gap_s", "sim", "score"])
-        write_csv(run / "global_ids.csv",
-                  [{"camera": c, "track_id": t, "global_id": g} for (c, t), g in sorted(gid.items())],
-                  ["camera", "track_id", "global_id"])
-        save_config({**cfg, "match": {**cfg["match"], "mode": mode}, "cameras": [c.name for c in cams]}, run)
+        run.mkdir(parents=True, exist_ok=True)
+        with (run / "matches.csv").open("w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["cam_a", "track_a", "cam_b", "track_b", "gap_s", "sim", "score"])
+            w.writeheader()
+            w.writerows(matches)
+        write_global_ids(run / "global_ids.csv", gid)
+        save_config({**cfg, "match": mode_config(cfg["match"], mode), "cameras": [c.name for c in cams]}, run)
         n_multi = sum(n > 1 for n in Counter(gid.values()).values())
-        log.info("%s: %d matches, %d conflicts refused, %d global ids (%d span 2+ cameras)",
+        log.info("%s: %d matches, %d conflicts refused, %d global ids (%d span 2+ tracks)",
                  mode, len(matches), len(conflicts), len(set(gid.values())), n_multi)
 
 
