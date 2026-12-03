@@ -80,3 +80,34 @@ both min_sim 0.6, use_sides true.
 | both | len 7, min_sim 0.6, use_sides true | 0.4181 | 0.449 | 0.422 | 0.383 |
 | both | len 7, min_sim 0.6, use_sides false | 0.3230 | 0.339 | 0.363 | 0.266 |
 | 2026-12-02 | S02 (4 cams) | appearance | min_track_len 7, min_sim 0.5, use_sides -, multi-cam preds only True | 0.1587 | 0.0968 | 0.4414 |
+| 2026-12-03 | S05 (4 cams) | appearance | min_track_len 7, min_sim 0.5, use_sides -, multi-cam preds only True | 0.1492 | 0.0953 | 0.3430 |
+| 2026-12-03 | S05 (4 cams) | timing | min_track_len 7, min_sim -, use_sides True, multi-cam preds only True | 0.2127 | 0.1427 | 0.4177 |
+| 2026-12-03 | S05 (4 cams) | both | min_track_len 7, min_sim 0.6, use_sides True, multi-cam preds only True | 0.2339 | 0.1603 | 0.4324 |
+
+## Single-camera tracking, S05 (2026-12-03)
+
+Tracking: YOLO `yolo11m.pt`, imgsz 1280, det_conf 0.1, agnostic_nms True, box_source detection, ROI True, min_track_len 7, drop_static False. Eval: IoU 0.5, box_scale 1.0.
+
+| camera | gt ids | our tracks | IDF1 | IDP | IDR | MOTA | ID switches | IDF1 gt-overlap only* |
+|---|---|---|---|---|---|---|---|---|
+| c033 | 203 | 357 | 0.507 | 0.344 | 0.957 | -0.795 | 40 | 0.656 |
+| c034 | 168 | 369 | 0.251 | 0.149 | 0.785 | -3.675 | 6 | 0.473 |
+| c035 | 189 | 309 | 0.445 | 0.313 | 0.767 | -0.906 | 8 | 0.529 |
+| c036 | 114 | 416 | 0.271 | 0.160 | 0.872 | -3.612 | 50 | 0.494 |
+
+\* Diagnostic only, not a real score: drops our tracks that never overlap a gt box. CityFlow MTMC gt labels only vehicles seen in 2+ cameras, so single-camera vehicles count as false positives and pull IDP down.
+
+## Final three-mode comparison (step 11)
+
+Test: S05 subset c033, c034, c035, c036 (chosen from training links only: every pair connected in S04, most
+training vehicles, 2.1 GB of video). Run once with all thresholds fixed on S01/S03/S04. IDF1 counts only gt
+vehicles seen in 2+ of these 4 cameras, so it is not comparable to full-S05 numbers. Training rows are
+in-sample for the travel time windows (learned from the same gt). Figure: `outputs/figures/idf1_by_mode.png`.
+
+| scenario | role | appearance | timing | both | both vs appearance |
+|---|---|---|---|---|---|
+| S01 (5 cams) | train | 0.277 | 0.298 | 0.449 | +0.172 |
+| S03 (6 cams) | train | 0.134 | 0.142 | 0.422 | +0.288 |
+| S04 (25 cams) | train | 0.135 | 0.251 | 0.383 | +0.248 |
+| **S05 subset (4 cams)** | **test** | **0.149** | **0.213** | **0.234** | **+0.085** |
+| S02 (4 cams) | test, appearance only | 0.159 | - | - | - |

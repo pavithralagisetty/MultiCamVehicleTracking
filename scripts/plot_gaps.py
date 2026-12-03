@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 
 import matplotlib
 
@@ -17,6 +18,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--config", default="configs/default.yaml")
     ap.add_argument("--pairs", nargs="+", default=["c001->c002", "c003->c005", "c010->c011", "c019->c024"])
+    ap.add_argument("--out", help="output image (default outputs/debug/links/gap_histograms.png)")
     args = ap.parse_args()
 
     cfg = load_config(args.config)
@@ -34,10 +36,10 @@ def main() -> None:
         ax.set_xlabel("first in B - last in A (s)")
         ax.legend(fontsize=7)
     fig.tight_layout()
-    out = cfg["paths"]["outputs"] / "debug" / "links"
-    out.mkdir(parents=True, exist_ok=True)
-    fig.savefig(out / "gap_histograms.png", dpi=110)
-    print(f"saved {out / 'gap_histograms.png'}")
+    out = Path(args.out) if args.out else cfg["paths"]["outputs"] / "debug" / "links" / "gap_histograms.png"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=110)
+    print(f"saved {out}")
 
 
 if __name__ == "__main__":
