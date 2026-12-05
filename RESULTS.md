@@ -169,3 +169,23 @@ because 0.6 was picked before the parked-car filter existed.
 Final training config (mean IDF1 / IDP / IDR): appearance 0.435 / 0.417 / 0.461; timing 0.340 / 0.295 / 0.410;
 both 0.504 / 0.485 / 0.542 (S01 0.506, S03 0.460, S04 0.546). The gap between both and appearance on training
 shrinks from +0.115 to +0.069. S05 not re-run with these settings.
+
+### S05 subset, run 3 (final)
+
+Final S05 run (user decision, 2026-12-04), all settings fixed on training above; nothing tuned on S05.
+Run 2 outputs kept in `outputs/S05_run2/`, run 1 in `outputs/S05_run1/`. S05 is now closed.
+
+| run | change (tuned on training) | appearance | timing | both | both vs appearance |
+|---|---|---|---|---|---|
+| run 1 | none | 0.149 | 0.213 | 0.234 | +0.085 |
+| run 2 | + parked-car filter 150 px | 0.157 | 0.250 | 0.293 | +0.137 |
+| **run 3** | **+ centring, group check (appearance), min_sim re-tuned** | **0.287** | **0.250** | **0.348** | **+0.061** |
+
+Run 3 IDP / IDR: appearance 0.247 / 0.344, timing 0.186 / 0.380, both 0.311 / 0.395. Largest predicted
+group: appearance 11 tracks (27 in run 2), both 7 (13 in run 2).
+
+| date | scenario | mode | config | IDF1 | IDP | IDR |
+|---|---|---|---|---|---|---|
+| 2026-12-04 | S05 (4 cams) | appearance | min_track_len 7, min_sim 0.5, use_sides -, multi-cam preds only True | 0.2871 | 0.2465 | 0.3438 |
+| 2026-12-04 | S05 (4 cams) | timing | min_track_len 7, min_sim -, use_sides True, multi-cam preds only True | 0.2500 | 0.1864 | 0.3797 |
+| 2026-12-04 | S05 (4 cams) | both | min_track_len 7, min_sim 0.3, use_sides True, multi-cam preds only True | 0.3482 | 0.3114 | 0.3950 |
