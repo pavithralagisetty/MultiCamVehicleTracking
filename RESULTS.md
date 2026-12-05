@@ -145,3 +145,27 @@ are kept in `outputs/S05_run1/`. Rows below: drop_static True, min_displacement_
 | 2026-12-03 | S05 (4 cams) | appearance | min_track_len 7, min_sim 0.5, use_sides -, multi-cam preds only True | 0.1567 | 0.1113 | 0.2646 |
 | 2026-12-03 | S05 (4 cams) | timing | min_track_len 7, min_sim -, use_sides True, multi-cam preds only True | 0.2500 | 0.1864 | 0.3797 |
 | 2026-12-03 | S05 (4 cams) | both | min_track_len 7, min_sim 0.6, use_sides True, multi-cam preds only True | 0.2934 | 0.2250 | 0.4214 |
+
+## Per-camera centring and group check (2026-12-04, training only)
+
+Two additions, each tuned by mean cross-camera IDF1 on S01/S03/S04 (`scripts/sweep_grouping.py`, parked-car
+filter 150 px on). In-sample travel time windows, so this picks settings; it is not a result.
+
+* `center_per_camera`: subtract each camera's mean track embedding, then re-normalize, before cosine similarity.
+* `min_group_sim`: when two groups are about to merge, refuse if the mean similarity over all their track pairs
+  is below this. Stops chains like A-B-C joining A and C when they look different (seen in S05 run 2, G197).
+
+Timing mode keeps both off so it stays timing-only. Mean IDF1, best min_sim per cell:
+
+| mode | before | + group check | + centring | + both |
+|---|---|---|---|---|
+| appearance | 0.346 (min_sim 0.5) | 0.396 (0.5, group 0.6) | 0.417 (0.5) | **0.435** (0.5, group 0.4) |
+| both | 0.461 (min_sim 0.6) | 0.488 (0.3, group 0.5) | **0.504** (0.3) | 0.507 (0.2, group 0.3) |
+
+Chosen: appearance {min_sim 0.5, centring, min_group_sim 0.4}; both {min_sim 0.3, centring, no group check,
+since it adds only +0.003}. Re-tuning min_sim alone (no centring) already moves both from 0.461 to 0.483,
+because 0.6 was picked before the parked-car filter existed.
+
+Final training config (mean IDF1 / IDP / IDR): appearance 0.435 / 0.417 / 0.461; timing 0.340 / 0.295 / 0.410;
+both 0.504 / 0.485 / 0.542 (S01 0.506, S03 0.460, S04 0.546). The gap between both and appearance on training
+shrinks from +0.115 to +0.069. S05 not re-run with these settings.

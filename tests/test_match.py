@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from mcvt.match.global_ids import UnionFind, assign_global_ids, overlaps
-from mcvt.match.matcher import TrackInfo, match_all, match_pair, timing_ok, track_infos
+from mcvt.match.matcher import TrackInfo, center_per_camera, match_all, match_pair, timing_ok, track_infos
 
 LINKS = {"cA->cB": {"connected": True, "lo": 5.0, "hi": 15.0, "median": 10.0,
                     "exit_sides": ["right"], "entry_sides": ["left"]}}
@@ -83,3 +83,26 @@ def test_global_ids_refuse_same_camera_overlap():
     assert gid[("cA", 2)] != gid[("cA", 1)]
     assert len(conflicts) == 1 and conflicts[0]["track_a"] == 2
     assert sorted(set(gid.values())) == [1, 2]
+
+
+def test_group_check_stops_chaining_lookalikes():
+    # a ~ b and b ~ c, but a and c look different: a chain A-B-C would join them
+    a, b, c = tr("cA", 1, 0, 10, e=(1, 0)), tr("cB", 1, 20, 30, e=(1, 1)), tr("cC", 1, 40, 50, e=(0, 1))
+    tracks = {"cA": [a], "cB": [b], "cC": [c]}
+    m = lambda ca, cb, s: {"cam_a": ca, "track_a": 1, "cam_b": cb, "track_b": 1, "score": s}
+    matches = [m("cA", "cB", 0.71), m("cB", "cC", 0.70)]
+    gid, _ = assign_global_ids(tracks, matches)
+    assert gid[("cA", 1)] == gid[("cC", 1)]  # off: chained
+    gid, conflicts = assign_global_ids(tracks, matches, min_group_sim=0.6)
+    assert gid[("cA", 1)] == gid[("cB", 1)] != gid[("cC", 1)]  # mean of 0.71 and 0.0 is below 0.6
+    assert conflicts[0]["reason"] == "group_sim"
+
+
+def test_center_per_camera_removes_shared_bias():
+    # both cA tracks share a strong (0, 1) component; centring leaves only what differs
+    ts = {"cA": [tr("cA", 1, 0, 1, e=(1, 3)), tr("cA", 2, 0, 1, e=(-1, 3))], "cB": []}
+    out = center_per_camera(ts)
+    assert out["cB"] == []
+    e1, e2 = out["cA"][0].emb, out["cA"][1].emb
+    assert np.allclose(np.linalg.norm(e1), 1) and np.allclose(e1, [1, 0]) and np.allclose(e2, [-1, 0])
+    assert ts["cA"][0].emb[1] > 0.9  # input not modified

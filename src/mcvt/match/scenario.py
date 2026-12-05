@@ -8,7 +8,7 @@ from typing import Any
 
 from mcvt.data.cityflow import Camera, frame_size, list_cameras
 from mcvt.match.global_ids import assign_global_ids
-from mcvt.match.matcher import TrackInfo, match_all, track_infos
+from mcvt.match.matcher import TrackInfo, center_per_camera, match_all, track_infos
 from mcvt.reid.embed import load_embeddings
 from mcvt.track.tracker import load_tracks
 
@@ -36,8 +36,11 @@ def mode_config(mcfg: dict[str, Any], mode: str) -> dict[str, Any]:
 
 def run_matching(tracks: dict[str, list[TrackInfo]], links: dict[str, dict], mcfg: dict[str, Any], mode: str):
     """Stages 4 and 5: matches, global ids and refused conflicts."""
-    matches = match_all(tracks, links, mode_config(mcfg, mode), mode)
-    gid, conflicts = assign_global_ids(tracks, matches)
+    mc = mode_config(mcfg, mode)
+    if mc.get("center_per_camera"):
+        tracks = center_per_camera(tracks)
+    matches = match_all(tracks, links, mc, mode)
+    gid, conflicts = assign_global_ids(tracks, matches, mc.get("min_group_sim"))
     return matches, gid, conflicts
 
 

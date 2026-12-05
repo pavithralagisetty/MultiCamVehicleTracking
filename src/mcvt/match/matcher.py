@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import numpy as np
@@ -44,6 +44,19 @@ def track_infos(rows: list[dict], embs: dict[int, np.ndarray], img_w: int, img_h
         side = lambda r: box_side(r["x"], r["y"], r["w"], r["h"], img_w, img_h)
         out.append(TrackInfo(first["camera"], tid, first["time_s"], last["time_s"], first["frame"],
                              last["frame"], side(first), side(last), embs[tid]))
+    return out
+
+
+def center_per_camera(tracks: dict[str, list[TrackInfo]]) -> dict[str, list[TrackInfo]]:
+    """Subtract each camera's mean embedding and re-normalize, removing a shared per-camera bias
+    (lighting, colour cast, viewpoint) so cross-camera similarities compare the vehicles."""
+    out = {}
+    for cam, ts in tracks.items():
+        if not ts:
+            out[cam] = ts
+            continue
+        mean = np.stack([t.emb for t in ts]).mean(axis=0)
+        out[cam] = [replace(t, emb=(t.emb - mean) / max(np.linalg.norm(t.emb - mean), 1e-12)) for t in ts]
     return out
 
 

@@ -66,8 +66,11 @@ match:
   mode: both                # appearance, timing or both
   min_sim: 0.6              # reject appearance/both matches below this cosine similarity
   use_sides: true           # timing/both: exit side in A and entry side in B must be ones seen in training
+  center_per_camera: false  # subtract each camera's mean embedding before cosine similarity
+  min_group_sim: null       # refuse a merge if the mean similarity between the two whole groups is below this
   per_mode:                 # overrides of the values above for one mode, so each mode gets its own tuning
-                            # (chosen by mean cross-camera IDF1 on S01/S03/S04, scripts/sweep_matching.py)
-    appearance: {min_sim: 0.5}
-    timing: {}
-    both: {}
+                            # (chosen by mean cross-camera IDF1 on S01/S03/S04: scripts/sweep_matching.py,
+                            # then scripts/sweep_grouping.py for centring and the group check)
+    appearance: {min_sim: 0.5, center_per_camera: true, min_group_sim: 0.4}
+    timing: {center_per_camera: false, min_group_sim: null}  # timing stays timing-only
+    both: {min_sim: 0.3, center_per_camera: true}  # group check adds only +0.003 here, left off
