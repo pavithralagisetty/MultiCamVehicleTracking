@@ -189,3 +189,20 @@ group: appearance 11 tracks (27 in run 2), both 7 (13 in run 2).
 | 2026-12-04 | S05 (4 cams) | appearance | min_track_len 7, min_sim 0.5, use_sides -, multi-cam preds only True | 0.2871 | 0.2465 | 0.3438 |
 | 2026-12-04 | S05 (4 cams) | timing | min_track_len 7, min_sim -, use_sides True, multi-cam preds only True | 0.2500 | 0.1864 | 0.3797 |
 | 2026-12-04 | S05 (4 cams) | both | min_track_len 7, min_sim 0.3, use_sides True, multi-cam preds only True | 0.3482 | 0.3114 | 0.3950 |
+| 2026-12-11 | S05 (19 cams) | appearance | min_track_len 7, min_sim 0.5, use_sides -, multi-cam preds only True | 0.2465 | 0.1899 | 0.3515 |
+| 2026-12-11 | S05 (19 cams) | timing | min_track_len 7, min_sim -, use_sides True, multi-cam preds only True | 0.2524 | 0.2154 | 0.3049 |
+| 2026-12-11 | S05 (19 cams) | both | min_track_len 7, min_sim 0.3, use_sides True, multi-cam preds only True | 0.3268 | 0.3398 | 0.3147 |
+
+### S05 full, all 19 cameras (2026-12-11)
+
+Same frozen settings as run 3 (nothing tuned on S05); the 15 cameras not in the subset were tracked and
+embedded for this run. Run 3 subset outputs kept in `outputs/S05_run3/`. Log: `outputs/logs/s05_full.log`.
+IDF1 counts gt vehicles seen in 2+ of the 19 cameras (337 gt vehicles).
+
+| cameras | appearance | timing | both | both vs appearance |
+|---|---|---|---|---|
+| 4 (c033-c036), run 3 | 0.287 | 0.250 | 0.348 | +0.061 |
+| **19 (full S05)** | **0.247** | **0.252** | **0.327** | **+0.080** |
+
+Full S05 IDP / IDR: appearance 0.190 / 0.352, timing 0.215 / 0.305, both 0.340 / 0.315. Largest predicted
+group: appearance 77 tracks, timing 17, both 12. `routes.csv` (both): 274 vehicles, 1029 rows, up to 12 cameras.
