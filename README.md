@@ -22,7 +22,6 @@ S01, S03, S04 only; only vehicles seen in 2+ cameras count, all cameras evaluate
 
 | S05 cameras | appearance | timing | both (appearance + travel time) |
 |---|---|---|---|
-| 4-camera subset (c033-c036) | 0.287 | 0.250 | **0.348** |
 | all 19 cameras | 0.247 | 0.252 | **0.327** |
 
 Re-ID model on VeRi-776 (query/test): mAP 0.686, rank-1 0.908. Every run, sweep and setting is recorded in
