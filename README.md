@@ -24,6 +24,10 @@ S01, S03, S04 only; only vehicles seen in 2+ cameras count, all cameras evaluate
 |---|---|---|---|
 | all 19 cameras | 0.247 | 0.252 | **0.327** |
 
+**Demo video** ([watch, 15 s](https://drive.google.com/file/d/1QdWQQbUWDAukcx_SPo8VjO5a-qq6po35/view?usp=sharing)):
+S05 cameras c033-c036 in a 2x2 grid with the `both` mode's global IDs. The green bus keeps the same ID, G7,
+as it leaves c033 and c034 and enters c035 (scenario time 23-45 s, shown at about 1.5x speed).
+
 Re-ID model on VeRi-776 (query vs test, 1,678 queries):
 
 | Model | mAP | rank-1 | rank-5 |
