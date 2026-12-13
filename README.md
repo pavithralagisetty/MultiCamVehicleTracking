@@ -151,9 +151,3 @@ Visual checks:
   neighbours, travel-time histograms, report figures.
 
 Papers and ideas used are listed in `SOURCES.md`.
-
-## Tests
-
-```bash
-pytest
-```
