@@ -24,8 +24,14 @@ S01, S03, S04 only; only vehicles seen in 2+ cameras count, all cameras evaluate
 |---|---|---|---|
 | all 19 cameras | 0.247 | 0.252 | **0.327** |
 
-Re-ID model on VeRi-776 (query/test): mAP 0.686, rank-1 0.908. Every run, sweep and setting is recorded in
-`RESULTS.md`.
+Re-ID model on VeRi-776 (query vs test, 1,678 queries):
+
+| Model | mAP | rank-1 | rank-5 |
+|---|---|---|---|
+| ResNet50, ImageNet weights only (no fine-tuning) | 0.097 | 0.345 | 0.504 |
+| **ResNet50 fine-tuned on VeRi-776 (ours)** | **0.686** | **0.908** | **0.956** |
+
+Every run, sweep and setting is recorded in `RESULTS.md`.
 
 ## Install
 
