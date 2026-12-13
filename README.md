@@ -15,8 +15,18 @@ videos -> 1. YOLO11m + ByteTrack per camera -> 2. re-ID embedding per track (Res
        -> 5. global IDs with union-find -> 6. routes.csv, AI City result file, IDF1
 ```
 
-Result on the held-out CityFlow S05 subset (cameras c033-c036), cross-camera IDF1:
-appearance 0.287, timing 0.250, **both 0.348**.
+## Results
+
+Cross-camera IDF1 on the held-out CityFlow test scenario S05 (all settings tuned on training scenarios
+S01, S03, S04 only; only vehicles seen in 2+ cameras count, all cameras evaluated together):
+
+| S05 cameras | appearance | timing | both (appearance + travel time) |
+|---|---|---|---|
+| 4-camera subset (c033-c036) | 0.287 | 0.250 | **0.348** |
+| all 19 cameras | 0.247 | 0.252 | **0.327** |
+
+Re-ID model on VeRi-776 (query/test): mAP 0.686, rank-1 0.908. Every run, sweep and setting is recorded in
+`RESULTS.md`.
 
 ## Install
 
@@ -92,20 +102,50 @@ one-time model download. Use `--frames` to make it shorter.
 ## Full pipeline
 
 CityFlow (AI City Challenge) and VeRi-776 must be requested from their owners and downloaded manually; set
-their paths in `configs/default.yaml`. Every stage reads the previous stage's files:
+their paths in `configs/default.yaml`. Each stage has one script and reads the previous stage's files, so
+stages can be rerun alone. Training scenarios are S01, S03, S04; the test scenario is S05.
 
 ```bash
-python scripts/run_tracking.py --config configs/default.yaml --scenario S01
-python scripts/train_reid.py   --config configs/default.yaml
-python scripts/eval_reid.py    --config configs/default.yaml
-python scripts/embed_tracks.py --config configs/default.yaml --scenario S01
-python scripts/learn_links.py  --config configs/default.yaml
-python scripts/match.py        --config configs/default.yaml --scenario S05 --cameras c033 c034 c035 c036 --mode all
-python scripts/evaluate.py     --config configs/default.yaml --scenario S05 --cameras c033 c034 c035 c036
+# 1. tracking inside each camera -> outputs/<scenario>/<camera>/tracks.csv
+for s in S01 S03 S04 S05; do python scripts/run_tracking.py --scenario $s; done
+python scripts/eval_single_cam.py --scenario S01          # single-camera IDF1 vs gt
+
+# 2. re-ID model (VeRi-776) and one embedding per track -> outputs/<scenario>/<camera>/embeddings.npz
+python scripts/train_reid.py
+python scripts/eval_reid.py                               # mAP / rank-1 on VeRi query/test
+for s in S01 S03 S04 S05; do python scripts/embed_tracks.py --scenario $s; done
+
+# 3. travel-time windows and exit/entry sides from training labels -> outputs/camera_links.json
+python scripts/learn_links.py
+
+# 4-5. cross-camera matching and global IDs, all three modes
+python scripts/match.py --scenario S05 --mode all
+
+# 6. route file, AI City result file and cross-camera IDF1 (appended to RESULTS.md)
+python scripts/evaluate.py --scenario S05
 ```
 
-All thresholds live in `configs/default.yaml` and were tuned on training scenarios S01, S03 and S04 only.
-Results of every run are in `RESULTS.md`; papers and ideas used are in `SOURCES.md`.
+All scripts take `--config configs/default.yaml` (the default). Add `--cameras c033 c034 c035 c036` to
+`run_tracking.py`, `embed_tracks.py`, `match.py` and `evaluate.py` to run on a subset of cameras.
+
+Outputs of the last step, in `outputs/S05/`:
+- `routes.csv`: one row per vehicle visit, `global_id, camera, track_id, entry_time_s, exit_time_s,
+  entry_frame, exit_frame` (times on the shared scenario clock).
+- `matching/<mode>/aic_submission.txt`: AI City format, `camera_id obj_id frame_id xmin ymin width height
+  xworld yworld` (world coordinates -1).
+- `matching/<mode>/mtmc_metrics.json`: IDF1, IDP, IDR and more.
+
+Tuning (training scenarios only): `sweep_min_track_len.py`, `sweep_matching.py`, `sweep_static.py`,
+`sweep_grouping.py`. All thresholds live in `configs/default.yaml`.
+
+Visual checks:
+- `make_review_video.py --scenario S05 --cameras c033 c034 c035 c036 --seconds 60`: 2x2 video with global IDs.
+- `show_global_ids.py --scenario S05 --cameras c033 c034 c035 c036 --filter right`: one image per global ID
+  across cameras (`--filter wrong` for errors, labelled with gt).
+- `show_matches.py`, `show_neighbours.py`, `plot_gaps.py`, `make_figures.py`: matched pairs, re-ID nearest
+  neighbours, travel-time histograms, report figures.
+
+Papers and ideas used are listed in `SOURCES.md`.
 
 ## Tests
 
