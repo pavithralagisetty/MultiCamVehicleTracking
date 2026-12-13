@@ -31,10 +31,13 @@ pip install -e .
 
 | File | Size | Where |
 |---|---|---|
-| Re-ID model `model.pt` (ResNet50, trained on VeRi-776, mAP 0.686) | 95 MB | **<add download link here>** |
+| Re-ID model `model.pt` (ResNet50, trained on VeRi-776, mAP 0.686) | 95 MB | [Google Drive folder](https://drive.google.com/drive/folders/1h33oGh5NbMj6Szl9K_IlKDFeAlmAFDnb?usp=sharing) |
 | YOLO11m `yolo11m.pt` (COCO) | 39 MB | downloaded automatically by ultralytics |
 
-Put `model.pt` at `outputs/reid/main/model.pt`, or pass its path with `--weights`.
+Download from the [Google Drive folder](https://drive.google.com/drive/folders/1h33oGh5NbMj6Szl9K_IlKDFeAlmAFDnb?usp=sharing). Put `model.pt` at `outputs/reid/main/model.pt`, or
+pass its path with `--weights`. If the folder also has `camera_links.json` (travel-time windows learned from
+the training labels), put it at `outputs/camera_links.json` to enable the travel-time rule in the
+multi-camera demo; without it the demo matches by appearance only.
 
 ## Demo
 
